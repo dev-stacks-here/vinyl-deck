@@ -1,0 +1,54 @@
+name: Build & Attach Windows Release Binary
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach binaries to
+        required: true
+        default: v1.0.0
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  verify-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run web verification tests
+        run: node web/test/verify.js
+
+  build-windows:
+    needs: verify-web
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - name: Install Windows dependencies
+        working-directory: windows
+        run: npm ci
+
+      - name: Build portable Windows .exe
+        working-directory: windows
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build
+
+      - name: Upload Vinyl-Deck-1.0.0.exe to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release upload "$env:TAG_NAME" "windows/dist/Vinyl Deck 1.0.0.exe#Vinyl-Deck-1.0.0.exe" --clobber
