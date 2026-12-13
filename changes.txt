@@ -1,0 +1,16 @@
+Vinyl Deck - Chronological List of Requested Changes
+
+1. Initial Player: Created Vinyl disc MP3 player with moveable tonearm (play/pause and fast sideways seek), rotating vinyl platter with swift-jerk momentum, slower/finer disc scrubbing, 3-in-a-row vinyl crate with embedded MP3 cover art labels, click/drag-to-turntable support, YouTube-style timeline bar, and local PC folder picker.
+2. 10-Band Equaliser: Added 10-band Web Audio equaliser panel with presets, reset, and bypass toggle.
+3. App Versions: Converted the project into standalone Windows desktop (Electron + .exe) and Android Studio (Gradle + .apk) apps alongside the web version.
+4. Rewinding Playback: Added reverse audio playback when rotating/rewinding the vinyl disc counter-clockwise.
+5. Speed-Matched Scratching: Added live speed-matched audio scratching when manually moving the vinyl disc.
+6. Loop Mode: Added track loop toggle.
+7. Shift Turntable Layout: Added option to shift turntable position (Top, Left, Right).
+8. Drag Auto-Scroll: Made the screen scroll up automatically when dragging a vinyl disc up toward the turntable.
+9. Multi-Format Audio Support: Extended format support beyond MP3 to WAV, FLAC, M4A, AAC, OGG, OPUS, WebM, MP4, and WMA.
+10. Default 20 RPM Speed: Changed default turntable rotation speed to 20 RPM.
+11. Playback Speed & RPM Control: Added playback speed slider and presets (0.5x to 2.0x) that scale both audio speed and turntable RPM.
+12. Standalone Folders: Separated everything into 3 self-contained folders (web/, windows/, android/) with no cross-folder dependencies.
+13. Vinyl Pitch Toggle: Added "Vinyl Pitch" toggle so changing speed keeps pitch fixed when OFF and shifts pitch with speed when ON.
+
