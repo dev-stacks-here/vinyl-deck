@@ -1,0 +1,37 @@
+{
+  "name": "vinyl-deck-desktop",
+  "productName": "Vinyl Deck",
+  "version": "1.0.0",
+  "description": "Standalone Windows desktop vinyl turntable MP3 player with moveable tonearm, platter momentum, and 10-band audio equaliser.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --win dir",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.vinyldeck.mp3player",
+    "productName": "Vinyl Deck",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "assets/**/*",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "dir"
+      ],
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^25.1.8"
+  }
+}

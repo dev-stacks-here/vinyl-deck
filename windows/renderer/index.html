@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinyl Deck — Tactile MP3 Turntable</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-led" id="powerLed" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>VINYL DECK</h1>
+          <span class="brand-sub">Direct-Drive MP3 Turntable</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="folder-badge" id="folderBadge" title="No folder opened yet">
+          <span class="folder-dot"></span>
+          <span id="folderLabel">No folder loaded</span>
+        </div>
+        <div class="layout-switch" id="layoutSwitch" role="group" aria-label="Shift turntable position">
+          <button class="layout-btn active" type="button" data-layout="top" title="Turntable on top">Top</button>
+          <button class="layout-btn" type="button" data-layout="left" title="Shift turntable to left side">Left</button>
+          <button class="layout-btn" type="button" data-layout="right" title="Shift turntable to right side">Right</button>
+        </div>
+        <button class="btn btn-secondary" id="demoBtn" type="button" title="Load 3 built-in demo vinyls to test">
+          Demo Vinyls
+        </button>
+        <button class="btn btn-primary" id="openFolderBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Open Music Folder
+        </button>
+        <input
+          type="file"
+          id="folderInput"
+          webkitdirectory
+          directory
+          multiple
+          accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.mp4,.wma,audio/*"
+          hidden
+        />
+      </div>
+    </header>
+
+    <div class="workspace-layout" id="workspaceLayout" data-layout="top">
+    <!-- Main Turntable Section -->
+    <main class="deck-section">
+      <div class="turntable-plinth" id="turntablePlinth">
+        <!-- Corner feet & subtle hardware accents -->
+        <div class="plinth-header">
+          <div class="strobe-badge">
+            <span class="strobe-pill" id="statusPill">STOPPED</span>
+            <span class="rpm-readout" id="rpmReadout">0.0 RPM</span>
+          </div>
+          <div class="speed-control" id="speedControl" title="Change playback speed & turntable RPM">
+            <span class="speed-label">Speed</span>
+            <input
+              type="range"
+              id="speedSlider"
+              min="0.5"
+              max="2.0"
+              step="0.05"
+              value="1.0"
+              aria-label="Playback speed"
+            />
+            <button class="speed-readout-btn" id="speedResetBtn" type="button" title="Reset speed to 1.00x (20 RPM)">1.00x</button>
+            <div class="speed-presets">
+              <button class="speed-chip" type="button" data-speed="0.5">0.5x</button>
+              <button class="speed-chip active" type="button" data-speed="1">1x</button>
+              <button class="speed-chip" type="button" data-speed="1.5">1.5x</button>
+              <button class="speed-chip" type="button" data-speed="2">2x</button>
+            </div>
+            <button
+              class="vinyl-pitch-toggle"
+              id="vinylPitchBtn"
+              type="button"
+              aria-pressed="false"
+              title="Vinyl Pitch OFF: speed changes keep pitch fixed. Click to turn ON for analog vinyl pitch shift."
+            >
+              <span class="pitch-dot" aria-hidden="true"></span>
+              <span>Vinyl Pitch</span>
+            </button>
+          </div>
+          <div class="hint-pills">
+            <span>Drag tonearm: Play / Pause / Fast Seek</span>
+            <span>Spin / Jerk disc: Fine Seek + Momentum</span>
+          </div>
+        </div>
+
+        <!-- Fixed 640x440 Aspect Stage for Pixel-Exact Alignment -->
+        <div class="turntable-stage" id="turntableStage">
+          <!-- Platter & Drop Target -->
+          <div class="platter-well" id="platterDropZone">
+            <div class="platter-strobe-ring"></div>
+            <div class="drop-highlight-ring" id="dropHighlightRing">
+              <span>Drop Vinyl to Play</span>
+            </div>
+
+            <!-- Rotating Vinyl Record -->
+            <div class="vinyl-platter" id="turntableDisc" role="slider" aria-label="Turntable vinyl disc">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-center-label" id="platterLabel">
+                <img id="platterCoverImg" alt="Track cover art" draggable="false" />
+                <div class="vinyl-empty-label" id="platterEmptyLabel">
+                  <span>NO</span>
+                  <span>DISC</span>
+                </div>
+              </div>
+              <div class="vinyl-spindle"></div>
+            </div>
+          </div>
+
+          <!-- Tonearm & Deck Hardware SVG Layer -->
+          <svg
+            class="tonearm-svg"
+            id="tonearmSvg"
+            viewBox="0 0 640 440"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <defs>
+              <radialGradient id="metalBaseGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#606773" />
+                <stop offset="55%" stop-color="#2c313a" />
+                <stop offset="100%" stop-color="#171a20" />
+              </radialGradient>
+              <linearGradient id="armTubeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#eef2f7" />
+                <stop offset="45%" stop-color="#9ca5b4" />
+                <stop offset="100%" stop-color="#4e5563" />
+              </linearGradient>
+              <linearGradient id="counterWeightGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#b8c0ce" />
+                <stop offset="50%" stop-color="#4c5360" />
+                <stop offset="100%" stop-color="#20242c" />
+              </linearGradient>
+              <filter id="armShadow" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="3" dy="8" stdDeviation="5" flood-color="#000000" flood-opacity="0.65" />
+              </filter>
+            </defs>
+
+            <!-- Subtle Cueing Arc Indicator -->
+            <path
+              d="M 498 349 A 270 270 0 0 1 389 320"
+              fill="none"
+              stroke="rgba(255,255,255,0.08)"
+              stroke-width="2"
+              stroke-dasharray="4 5"
+            />
+            <path
+              d="M 373 311 A 270 270 0 0 1 300 244"
+              fill="none"
+              stroke="rgba(255, 71, 87, 0.25)"
+              stroke-width="2"
+            />
+
+            <!-- Armrest Cradle at Rest Angle 94 deg -> stylus (497, 351) -->
+            <g class="armrest-cradle" transform="translate(497, 351)">
+              <circle cx="0" cy="0" r="14" fill="#181b22" stroke="#3c424f" stroke-width="1.5" />
+              <path d="M -9 -3 L -9 6 Q 0 12 9 6 L 9 -3" fill="none" stroke="#8e97a8" stroke-width="3" stroke-linecap="round" />
+              <text x="0" y="26" text-anchor="middle" fill="#6f7889" font-size="9" font-weight="700" letter-spacing="1">REST / PAUSE</text>
+            </g>
+
+            <!-- Gimbal Pivot Base at (516, 82) -->
+            <g transform="translate(516, 82)">
+              <circle cx="0" cy="0" r="44" fill="url(#metalBaseGrad)" stroke="#4d5565" stroke-width="1.5" />
+              <circle cx="0" cy="0" r="34" fill="#1b1e25" stroke="#363c48" stroke-width="1" />
+              <circle cx="0" cy="0" r="22" fill="url(#metalBaseGrad)" />
+            </g>
+
+            <!-- Rotating Tonearm Assembly around (516, 82) -->
+            <!-- Local coords: (0,0) is pivot, +X points down the arm to stylus at (270, 0) -->
+            <g id="tonearmGroup" class="tonearm-group" transform="translate(516, 82) rotate(94)" filter="url(#armShadow)">
+              <!-- Counterweight behind pivot -->
+              <rect x="-52" y="-13" width="28" height="26" rx="4" fill="url(#counterWeightGrad)" stroke="#687283" stroke-width="1" />
+              <rect x="-24" y="-4" width="24" height="8" fill="#5e6675" />
+
+              <!-- Gimbal yoke -->
+              <rect x="-12" y="-12" width="24" height="24" rx="5" fill="#2c313b" stroke="#808a9d" stroke-width="1.5" />
+              <circle cx="0" cy="0" r="6" fill="#d3dae6" />
+
+              <!-- Main Tonearm Tube with slight audiophile S/J offset -->
+              <path
+                d="M 10 0 L 185 0 Q 212 0 228 -7 L 246 -13"
+                fill="none"
+                stroke="url(#armTubeGrad)"
+                stroke-width="6.5"
+                stroke-linecap="round"
+              />
+
+              <!-- Headshell & Finger Lift -->
+              <g transform="translate(246, -13) rotate(19)">
+                <!-- Headshell body extending to stylus at local (270, 0) -->
+                <rect x="-4" y="-8" width="34" height="16" rx="3" fill="#22262e" stroke="#8f98aa" stroke-width="1.2" />
+                <!-- Finger lift tab -->
+                <path d="M 10 -8 L 14 -21 L 23 -21" fill="none" stroke="#cfd6e3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- Cartridge & glowing stylus indicator -->
+                <rect x="14" y="-5" width="16" height="10" rx="2" fill="#d63031" />
+                <circle cx="26" cy="0" r="3" fill="#ff7675" id="stylusTipLed" />
+              </g>
+
+              <!-- Generous invisible grab hit-area along the arm and headshell -->
+              <path
+                d="M 25 0 L 270 0"
+                fill="none"
+                stroke="transparent"
+                stroke-width="44"
+                stroke-linecap="round"
+                class="tonearm-hit"
+              />
+              <circle cx="264" cy="-3" r="34" fill="transparent" class="tonearm-hit" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Track Info, YouTube-Style Timeline & Transport -->
+        <div class="deck-controls">
+          <div class="now-playing-row">
+            <div class="track-meta">
+              <div class="track-title" id="nowTitle">No Vinyl Loaded</div>
+              <div class="track-artist" id="nowArtist">Open a folder of MP3s or drag a vinyl below</div>
+            </div>
+
+            <div class="transport-buttons">
+              <button class="icon-btn" id="prevBtn" type="button" title="Previous track" aria-label="Previous track">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+                </svg>
+              </button>
+              <button class="play-btn" id="playPauseBtn" type="button" title="Play / Pause (Space)" aria-label="Play or Pause">
+                <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg id="pauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" hidden>
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+              </button>
+              <button class="icon-btn" id="nextBtn" type="button" title="Next track" aria-label="Next track">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                </svg>
+              </button>
+              <button class="icon-btn loop-btn" id="loopBtn" type="button" aria-pressed="false" title="Loop current track (L)" aria-label="Loop track">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="volume-control">
+              <button class="eq-toggle-btn" id="eqToggleBtn" type="button" aria-expanded="false" aria-controls="eqPanel" title="Toggle 10-Band Audio Equaliser">
+                <span class="eq-dot" id="eqStatusDot"></span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="4" y1="21" x2="4" y2="14"></line>
+                  <line x1="4" y1="10" x2="4" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12" y2="3"></line>
+                  <line x1="20" y1="21" x2="20" y2="16"></line>
+                  <line x1="20" y1="12" x2="20" y2="3"></line>
+                  <line x1="1" y1="14" x2="7" y2="14"></line>
+                  <line x1="9" y1="8" x2="15" y2="8"></line>
+                  <line x1="17" y1="16" x2="23" y2="16"></line>
+                </svg>
+                <span>EQ</span>
+              </button>
+              <button class="icon-btn" id="muteBtn" type="button" title="Mute / Unmute" aria-label="Mute">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path id="volWave1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path id="volWave2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+              </button>
+              <input
+                type="range"
+                id="volumeSlider"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.85"
+                aria-label="Volume"
+              />
+            </div>
+          </div>
+
+          <!-- YouTube-Style Timeline Dragbar -->
+          <div class="yt-timeline-row">
+            <span class="time-label" id="currentTimeLabel">0:00</span>
+            <div
+              class="yt-timeline"
+              id="ytTimeline"
+              role="slider"
+              aria-label="Song timeline"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              tabindex="0"
+            >
+              <div class="yt-tooltip" id="ytTooltip">0:00</div>
+              <div class="yt-track-bg">
+                <div class="yt-hover-fill" id="ytHoverFill"></div>
+                <div class="yt-progress-fill" id="ytProgressFill"></div>
+              </div>
+              <div class="yt-scrubber-thumb" id="ytThumb"></div>
+            </div>
+            <span class="time-label" id="durationLabel">0:00</span>
+          </div>
+
+          <!-- 10-Band Audio Equaliser Drawer -->
+          <div class="eq-panel" id="eqPanel" hidden>
+            <div class="eq-header">
+              <div class="eq-title-group">
+                <button class="eq-power-btn active" id="eqPowerBtn" type="button" aria-pressed="true" title="Enable / Bypass Equaliser">
+                  <span class="eq-power-led"></span>
+                  <span id="eqPowerLabel">EQ ON</span>
+                </button>
+                <span class="eq-heading">10-Band Audio Equaliser</span>
+                <span class="eq-hint">Double-click any slider to reset to 0 dB</span>
+              </div>
+
+              <div class="eq-actions">
+                <label class="eq-preset-wrap">
+                  <span>Preset</span>
+                  <select id="eqPresetSelect" class="eq-preset-select" aria-label="Equaliser preset">
+                    <option value="flat">Flat</option>
+                    <option value="vinyl">Vinyl Warmth</option>
+                    <option value="bass">Bass Boost</option>
+                    <option value="vocal">Vocal Clear</option>
+                    <option value="rock">Rock</option>
+                    <option value="electronic">Electronic</option>
+                    <option value="treble">Treble Boost</option>
+                    <option value="acoustic">Acoustic</option>
+                    <option value="custom" disabled>Custom</option>
+                  </select>
+                </label>
+                <button class="btn btn-secondary eq-reset-btn" id="eqResetBtn" type="button">Reset Flat</button>
+              </div>
+            </div>
+
+            <div class="eq-curve-wrap" aria-hidden="true">
+              <svg id="eqCurveSvg" viewBox="0 0 600 64" preserveAspectRatio="none">
+                <line x1="0" y1="32" x2="600" y2="32" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4 4" />
+                <path id="eqCurveArea" fill="rgba(255, 46, 76, 0.14)" d="" />
+                <path id="eqCurvePath" fill="none" stroke="#ff3552" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="" />
+              </svg>
+            </div>
+
+            <div class="eq-bands-grid" id="eqBandsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Vinyl Shelf (3 in a row) -->
+    <section class="crate-section">
+      <div class="crate-header">
+        <div>
+          <h2>Vinyl Crate</h2>
+          <p class="crate-subtitle">Click any vinyl or drag it onto the turntable above to play</p>
+        </div>
+        <div class="crate-tools">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Filter tracks..."
+            aria-label="Filter tracks"
+          />
+          <span class="track-count" id="trackCountLabel">0 tracks</span>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-crate" id="emptyCrate">
+        <div class="empty-vinyl-icon" aria-hidden="true"></div>
+        <h3>Open a folder of audio files from your PC</h3>
+        <p>
+          Supports MP3, FLAC, M4A, WAV, OGG, OPUS, and AAC. Every track appears below as a 3-per-row
+          vinyl disc with its embedded cover art in the center.
+        </p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="emptyOpenBtn" type="button">Open Music Folder</button>
+          <button class="btn btn-secondary" id="emptyDemoBtn" type="button">Try 3 Demo Vinyls</button>
+        </div>
+      </div>
+
+      <!-- 3-per-row Vinyl Grid -->
+      <div class="vinyl-grid" id="vinylGrid" hidden></div>
+    </section>
+    </div>
+  </div>
+
+  <!-- Floating Drag Ghost for Dragging Shelf Vinyl -> Turntable -->
+  <div class="drag-vinyl-ghost" id="dragVinylGhost" hidden>
+    <div class="vinyl-grooves"></div>
+    <div class="vinyl-center-label">
+      <img id="dragGhostImg" alt="" />
+    </div>
+    <div class="vinyl-spindle"></div>
+  </div>
+
+  <!-- Folder Drop Overlay -->
+  <div class="window-drop-overlay" id="windowDropOverlay" hidden>
+    <div class="window-drop-box">
+      <h3>Drop MP3 Folder or Files</h3>
+      <p>Cover art and tracks will load into your vinyl crate</p>
+    </div>
+  </div>
+
+  <script defer src="js/id3Parser.js"></script>
+  <script defer src="js/turntablePhysics.js"></script>
+  <script defer src="js/equalizer.js"></script>
+  <script defer src="js/scratchAudio.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

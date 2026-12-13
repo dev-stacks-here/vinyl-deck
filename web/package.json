@@ -1,0 +1,10 @@
+{
+  "name": "vinyl-deck-mp3-player",
+  "version": "1.0.0",
+  "description": "Tactile vinyl disc MP3 player with moveable tonearm, platter momentum, and local folder cover art extraction.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.js"
+  }
+}
